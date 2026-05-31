@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>University Quiz System</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh}
+  .hidden{display:none!important}
+
+  /* TOPBAR */
+  .topbar{background:#1a56a0;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+  .topbar-title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .topbar-sub{font-size:12px;opacity:0.8;margin-top:2px}
+
+  /* TABS */
+  .tabs{display:flex;background:#fff;border-bottom:1px solid #e2e8f0}
+  .tab{padding:10px 18px;font-size:13px;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;transition:all 0.15s;font-weight:500}
+  .tab.active{color:#1a56a0;border-bottom-color:#1a56a0}
+  .tab:hover:not(.active){background:#f8fafc;color:#1e293b}
+
+  /* BODY */
+  .body{padding:18px;max-width:900px;margin:0 auto}
+
+  /* CARDS */
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:16px}
+  .card-title{font-size:14px;font-weight:600;color:#1e293b;margin-bottom:14px}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:#f8fafc;border-radius:10px;padding:12px;text-align:center;border:1px solid #e2e8f0}
+  .stat-n{font-size:24px;font-weight:700;color:#1e293b}
+  .stat-l{font-size:11px;color:#64748b;margin-top:2px}
+
+  /* FORMS */
+  .field{margin-bottom:12px}
+  label{font-size:12px;color:#64748b;display:block;margin-bottom:4px;font-weight:500}
+  input,select,textarea{width:100%;font-size:13px;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#1e293b;outline:none;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:#1a56a0;box-shadow:0 0 0 3px rgba(26,86,160,0.1)}
+  textarea{resize:vertical;min-height:70px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  /* BUTTONS */
+  .btn{font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer;border:1px solid #e2e8f0;background:#fff;color:#1e293b;font-weight:500;transition:all 0.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:#f1f5f9}
+  .btn-blue{background:#1a56a0;color:#fff;border-color:#1a56a0}
+  .btn-blue:hover{background:#1648883}
+  .btn-green{background:#15803d;color:#fff;border-color:#15803d}
+  .btn-green:hover{background:#166534}
+  .btn-red{background:#dc2626;color:#fff;border-color:#dc2626}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn-xs{padding:3px 8px;font-size:11px}
+  .w100{width:100%}
+
+  /* TABLE */
+  .tbl-wrap{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{text-align:left;padding:8px 10px;color:#64748b;font-weight:600;border-bottom:1px solid #e2e8f0;font-size:12px;background:#f8fafc}
+  .tbl td{padding:9px 10px;border-bottom:1px solid #f1f5f9;color:#1e293b;vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr:hover td{background:#f8fafc}
+
+  /* BADGES */
+  .badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;display:inline-block}
+  .b-green{background:#dcfce7;color:#166534}
+  .b-blue{background:#dbeafe;color:#1e40af}
+  .b-red{background:#fee2e2;color:#991b1b}
+  .b-gray{background:#f1f5f9;color:#475569}
+  .b-amber{background:#fef3c7;color:#92400e}
+
+  /* PROGRESS */
+  .prog-bar{height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+  .prog-fill{height:5px;background:#1a56a0;border-radius:3px;transition:width 0.3s}
+
+  /* LINK BOX */
+  .link-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:10px}
+  .link-text{font-size:13px;color:#1e40af;font-family:monospace;flex:1;word-break:break-all}
+
+  /* QUESTION CARD */
+  .q-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:10px}
+  .q-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .q-opt{font-size:12px;padding:5px 10px;border-radius:6px;background:#fff;border:1px solid #e2e8f0;color:#64748b}
+  .q-opt.correct{background:#dcfce7;color:#166534;border-color:#86efac}
+
+  /* WARN */
+  .warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:13px;color:#92400e;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+
+  /* QUIZ OPTION */
+  .opt-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all 0.15s}
+  .opt-row:hover{background:#f8fafc;border-color:#94a3b8}
+  .opt-row.sel{background:#eff6ff;border-color:#93c5fd}
+  .opt-row label{font-size:14px;color:#1e293b;cursor:pointer;flex:1;margin:0}
+  .opt-row input[type=radio]{cursor:pointer;accent-color:#1a56a0}
+
+  /* RESULT */
+  .result-center{text-align:center;padding:30px 20px}
+  .result-big{font-size:52px;font-weight:700;color:#1a56a0}
+  .res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+
+  /* TIMER */
+  .timer{font-size:18px;font-weight:700;color:#dc2626;font-family:monospace}
+
+  /* LOGIN */
+  .login-wrap{max-width:360px;margin:50px auto;padding:0 16px}
+
+  /* NOTIFICATION */
+  .notif{position:fixed;top:20px;right:20px;background:#1e293b;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:300px}
+  .notif.show{opacity:1}
+
+  /* CHEAT ALERT */
+  .cheat-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(220,38,38,0.96);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:20px}
+  .cheat-modal.show{display:flex}
+  .cheat-modal h2{color:#fff;font-size:22px}
+  .cheat-modal p{color:rgba(255,255,255,0.85);font-size:14px;max-width:320px;line-height:1.6}
+
+  @media(max-width:600px){
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+    .q-opts{grid-template-columns:1fr}
+    .body{padding:12px}
+  }
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<!-- CHEAT MODAL -->
+<div class="cheat-modal" id="cheat-modal">
+  <div style="font-size:48px">??</div>
+  <h2>Quiz Auto-Submit Ho Gai!</h2>
+  <p id="cheat-reason-text">Aap ne tab ya app switch kiya. Anti-cheat system ne aapka quiz automatically submit kar diya.</p>
+  <p style="color:rgba(255,255,255,0.7);font-size:13px">Aapka result teacher ke dashboard mein show ho gaya hai.</p>
+</div>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="pg-login">
+  <div style="background:#1a56a0;padding:30px 20px;text-align:center;color:#fff">
+    <div style="font-size:26px;font-weight:700;margin-bottom:4px">?? University Quiz</div>
+    <div style="font-size:13px;opacity:0.8">Online Exam Portal</div>
+  </div>
+  <div class="login-wrap">
+    <div class="card">
+      
+      <input type="hidden" id="l-role" value="student" />
+
+      <div class="field" id="l-code-row">
+        <label>Quiz Code (teacher ne diya)</label>
+        <input id="l-code" placeholder="e.g. CS101-MID-472" style="text-transform:uppercase"/>
+      </div>
+      <div class="field">
+        <label>Poora Naam</label>
+        <input id="l-name" placeholder="Apna naam likhein"/>
+      </div>
+      <div class="field">
+        <label>Roll Number / Employee ID</label>
+        <input id="l-id" placeholder="e.g. SP21-BCS-001"/>
+      </div>
+      <button class="btn btn-blue w100" onclick="doLogin()" style="justify-content:center;padding:10px">Daakhil Hoon</button>
+      <div id="login-err" style="color:#dc2626;font-size:12px;margin-top:8px;text-align:center"></div>
+      <div style="text-align: right; margin-top: 10px;">
+        <span onclick="document.getElementById('l-role').value='teacher'; document.getElementById('l-code-row').classList.add('hidden'); alert('Teacher mode active! Ab apni Details likh kar login karein.');" 
+              style="font-size: 10px; color: #cbd5e1; cursor: pointer; user-select: none;">
+          ?? Admin
+        </span>
+      </div>
+      </div> 
+  </div>
+</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TEACHER PAGE ==================== -->
+<div id="pg-teacher" class="hidden">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">?? Teacher Dashboard</div>
+      <div class="topbar-sub" id="t-welcome"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge b-blue" id="t-live-badge" style="font-size:12px">0 live</span>
+      <button class="btn btn-sm" onclick="logout()" style="color:#fff;border-color:rgba(255,255,255,0.4);background:transparent">Logout</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="tt-q" onclick="tTab('q')">Questions</div>
+    <div class="tab" id="tt-setup" onclick="tTab('setup')">Quiz Setup</div>
+    <div class="tab" id="tt-monitor" onclick="tTab('monitor')">Live Monitor</div>
+    <div class="tab" id="tt-results" onclick="tTab('results')">Results</div>
+  </div>
+  <div class="body">
+
+    <!-- QUESTIONS TAB -->
+    <div id="tp-q">
+      <div class="card">
+        <div class="card-title">? Naya Question Add Karein</div>
+        <div class="field"><label>Question</label><textarea id="q-txt" placeholder="Question yahan likhein..."></textarea></div>
+        <div class="grid2">
+          <div class="field"><label>Option A</label><input id="qa" placeholder="Option A"/></div>
+          <div class="field"><label>Option B</label><input id="qb" placeholder="Option B"/></div>
+          <div class="field"><label>Option C</label><input id="qc" placeholder="Option C"/></div>
+          <div class="field"><label>Option D</label><input id="qd" placeholder="Option D"/></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Sahi Jawab</label>
+            <select id="q-ans">
+              <option value="a">A</option><option value="b">B</option>
+              <option value="c">C</option><option value="d">D</option>
+            </select>
+          </div>
+          <div class="field"><label>Marks</label><input type="number" id="q-marks" value="1" min="1" max="20"/></div>
+        </div>
+        <button class="btn btn-blue" onclick="addQuestion()">Question Add Karein</button>
+      </div>
+      <div id="q-list"><div style="font-size:13px;color:#64748b;padding:8px 0">Koi question nahi. Upar se add karein.</div></div>
+    </div>
+
+    <!-- SETUP TAB -->
+    <div id="tp-setup" class="hidden">
+      <div class="card">
+        <div class="card-title">?? Quiz Settings</div>
+        <div class="field"><label>Quiz ka Naam</label><input id="qi-title" placeholder="e.g. Mid-Term CS101 - Fall 2025"/></div>
+        <div class="grid2">
+          <div class="field"><label>Time Limit (minutes)</label><input type="number" id="qi-time" value="30" min="1"/></div>
+          <div class="field"><label>Passing Percentage (%)</label><input type="number" id="qi-pass" value="50" min="0" max="100"/></div>
+        </div>
+        <div class="field"><label>Anti-Cheat</label>
+          <select id="qi-ac">
+            <option value="on">On - Tab/App switch se auto-submit</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <button class="btn btn-blue" onclick="generateQuiz()">?? Quiz Link Generate Karein</button>
+      </div>
+      <div class="card hidden" id="link-card">
+        <div class="card-title">?? Students Ko Bhejein</div>
+        <div style="margin-bottom:10px">
+          <div style="font-size:12px;color:#64748b;margin-bottom:6px;font-weight:500">Quiz Code:</div>
+          <div class="link-box">
+            <div class="link-text" id="gen-code"></div>
+            <button class="btn btn-sm btn-blue" onclick="copyCode()">Copy</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#64748b;line-height:1.6;margin-bottom:12px">
+          Yeh code WhatsApp ya email pe students ko bhejein. Jab wo login page pe yeh code daalen - aap ke Live Monitor mein nazar aayen ge.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-green" onclick="startQuiz()" id="btn-start">? Quiz Shuru Karein</button>
+          <button class="btn btn-red btn-sm hidden" onclick="forceSubmitAll()" id="btn-force">Force Submit All</button>
+        </div>
+        <div id="quiz-status-bar" style="margin-top:10px;font-size:12px;color:#64748b"></div>
+      </div>
+    </div>
+
+    <!-- MONITOR TAB -->
+    <div id="tp-monitor" class="hidden">
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-n" id="ms-join">0</div><div class="stat-l">Joined</div></div>
+        <div class="stat"><div class="stat-n" id="ms-live" style="color:#15803d">0</div><div class="stat-l">Quiz Mein</div></div>
+        <div class="stat"><div class="stat-n" id="ms-done" style="color:#1a56a0">0</div><div class="stat-l">Submit</div></div>
+        <div class="stat"><div class="stat-n" id="ms-cheat" style="color:#dc2626">0</div><div class="stat-l">Cheating ?</div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="card-title" style="margin:0">?? Live Student Activity</div>
+          <span class="timer" id="t-timer-display" style="font-size:14px"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Naam</th><th>Roll No</th><th>Join Time</th><th>Status</th><th style="min-width:100px">Progress</th><th>Score</th></tr></thead>
+            <tbody id="mon-body"><tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b">Koi student abhi join nahi kiya...</td></tr></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h3 style="font-size:14px; font-weight:600; color:#1e293b;">?? Live Student Cameras</h3>
+            <div style="display:flex;gap:6px;">
+              <button id="btn-view-video" class="btn btn-blue btn-sm" onclick="switchMonitorView('video')" style="font-size:11px;padding:4px 10px;">?? Live Video</button>
+              <button id="btn-view-snap" class="btn btn-sm" onclick="switchMonitorView('snap')" style="font-size:11px;padding:4px 10px;">?? Snapshots</button>
+            </div>
+          </div>
+          <!-- Live Video Grid -->
+          <div id="teacher-video-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; padding: 10px; background: #0f172a; border-radius: 8px; border: 1px solid #1e3a5f; min-height: 120px;">
+            <div style="color:#94a3b8;font-size:12px;padding:10px;grid-column:1/-1">? Students ke join hone ka intezaar hai...</div>
+          </div>
+          <!-- Snapshot Grid (hidden by default) -->
+          <div id="teacher-snap-grid" style="display:none; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; min-height: 100px;">
+            <div style="color:#94a3b8;font-size:12px;padding:10px;grid-column:1/-1">?? Snapshots yahan aayenge...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div id="tp-results" class="hidden">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="card-title" style="margin:0">?? Results + Attendance</div>
+          <button class="btn btn-sm" onclick="exportCSV()">?? Export CSV</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Naam</th><th>Roll No</th><th>Score</th><th>Percentage</th><th>Result</th><th>Submit Reason</th><th>Waqt</th></tr></thead>
+            <tbody id="res-body"><tr><td colspan="7" style="text-align:center;padding:24px;color:#64748b">Koi submission nahi</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== STUDENT PAGE ==================== -->
+<div id="pg-student" class="hidden">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">?? Quiz Portal</div>
+      <div class="topbar-sub" id="s-info-bar"></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="timer" id="s-timer">--:--</span>
+    </div>
+  </div>
+  <div class="body" style="max-width:600px">
+
+    <!-- WAITING -->
+    <div id="sp-wait">
+      <div class="card" style="text-align:center;padding:36px 20px">
+        <div style="font-size:40px;margin-bottom:12px">?</div>
+        <div style="font-size:16px;font-weight:600;color:#1e293b;margin-bottom:6px">Aap Successfully Join Ho Gaye!</div>
+        <div style="font-size:13px;color:#64748b;margin-bottom:16px">Teacher ke quiz shuru karne ka intezaar karein...</div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 16px;display:inline-block;font-size:13px;color:#475569" id="sp-myinfo"></div>
+        <div style="margin-top:16px;font-size:12px;color:#94a3b8">Yeh page khula rakhen - quiz shuru hote hi apne aap start ho jaegi</div>
+      </div>
+      <!-- CAMERA PREVIEW -->
+      <div style="margin-top:12px;border-radius:10px;overflow:hidden;background:#000;border:2px solid #334155;position:relative;">
+        <div id="student-video-container" style="width:100%;height:180px;background:#0f172a;"></div>
+        <div style="position:absolute;top:6px;left:8px;background:rgba(220,38,38,0.85);color:#fff;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;">?? LIVE</div>
+      </div>
+
+      <!-- DEBUG BOX -->
+      <div id="debug-box" style="background:#1e293b;color:#fff;border-radius:10px;padding:14px;margin-top:12px;font-size:12px;font-family:monospace;line-height:2">
+        <div style="font-weight:bold;margin-bottom:6px;color:#94a3b8">?? Camera Status:</div>
+        <div id="dbg-1">? Camera shuru ho rahi hai...</div>
+      </div>
+    </div>
+
+   <div id="sp-quiz" class="hidden">
+      <div class="warn">?? Anti-cheat active - Tab ya app switch karna auto-submit karega!</div>
+      
+      <div id="student-video-container-quiz" style="width: 100%; height: 130px; margin-bottom: 12px; border-radius: 8px; overflow: hidden; background: #000; border: 1px solid #e2e8f0;"></div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:13px;color:#64748b;font-weight:500" id="sp-qnum">Q 1 / 5</div>
+          <span class="timer" id="sp-timer2" style="font-size:14px">--:--</span>
+        </div>
+        <div class="prog-bar" style="margin-bottom:16px"><div class="prog-fill" id="sp-prog" style="width:0%"></div></div>
+        <div style="font-size:15px;font-weight:600;color:#1e293b;margin-bottom:16px;line-height:1.5" id="sp-qtxt"></div>
+        <div id="sp-opts"></div>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="sp-prev" onclick="prevQ()" style="display:none">? Pehla</button>
+          <button class="btn btn-sm btn-blue" id="sp-next" onclick="nextQ()">Agla ?</button>
+          <button class="btn btn-sm btn-green hidden" id="sp-sub" onclick="submitQuiz('khud')">? Quiz Submit Karein</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;text-align:center;margin-top:8px">Sawal chhod bhi sakte hain - baad mein wapas aa saktay hain</div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="sp-result" class="hidden">
+      <div class="card">
+        <div class="result-center">
+          <div style="font-size:13px;color:#64748b;margin-bottom:8px">Aapka Result</div>
+          <div class="result-big" id="sr-score">0/0</div>
+          <div style="font-size:14px;color:#64748b;margin-top:4px">Total Marks</div>
+          <div style="font-size:28px;font-weight:700;margin-top:12px" id="sr-pct">0%</div>
+          <div style="font-size:15px;font-weight:600;margin-top:6px" id="sr-pass"></div>
+          <div style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 16px;display:inline-block;margin-top:10px" id="sr-reason"></div>
+          <div class="res-grid">
+            <div class="stat"><div class="stat-n" id="sr-c" style="color:#15803d">0</div><div class="stat-l">Sahi</div></div>
+            <div class="stat"><div class="stat-n" id="sr-w" style="color:#dc2626">0</div><div class="stat-l">Galat</div></div>
+            <div class="stat"><div class="stat-n" id="sr-s" style="color:#64748b">0</div><div class="stat-l">Chhor Diye</div></div>
+          </div>
+          <div style="margin-top:16px;font-size:12px;color:#64748b">Teacher ke dashboard mein bhi yeh result show ho gaya hai ?</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== FIREBASE ==================== -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue, push, remove, get } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCyKsT-TpYR9h8u8t2V5IvFqTnXUunXlv0",
+      authDomain: "quiz-4ad04.firebaseapp.com",
+      projectId: "quiz-4ad04",
+      storageBucket: "quiz-4ad04.firebasestorage.app",
+      messagingSenderId: "153419127611",
+      appId: "1:153419127611:web:8513f0e63b6b4eb5e7b51e",
+      measurementId: "G-J9SFR5P90V",
+      databaseURL: "https://quiz-4ad04-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    console.log("Firebase Connected Successfully!");
+
+    // Global App State
+    let currentUser = null;
+    let currentQuizCode = "";
+    let quizSettings = null;
+    let questionsList = [];
+    let currentQuestionIndex = 0;
+    let studentAnswers = {};
+    let quizTimerInterval = null;
+
+    // ==========================================
+    // NAVIGATIONS & NOTIFICATIONS
+    // ==========================================
+    window.roleChange = function() {
+        const role = document.getElementById('l-role').value;
+        const codeRow = document.getElementById('l-code-row');
+        if(role === 'student') {
+            codeRow.classList.remove('hidden');
+        } else {
+            codeRow.classList.add('hidden');
+        }
+    }
+
+    window.tTab = function(tabName) {
+        document.getElementById('tp-q').classList.add('hidden');
+        document.getElementById('tp-setup').classList.add('hidden');
+        document.getElementById('tp-monitor').classList.add('hidden');
+        document.getElementById('tp-results').classList.add('hidden');
+        
+        document.getElementById('tt-q').classList.remove('active');
+        document.getElementById('tt-setup').classList.remove('active');
+        document.getElementById('tt-monitor').classList.remove('active');
+        document.getElementById('tt-results').classList.remove('active');
+
+        document.getElementById('tp-' + tabName).classList.remove('hidden');
+        document.getElementById('tt-' + tabName).classList.add('active');
+
+        // Monitor tab khulne par live monitor shuru karo (sirf ek baar)
+        if (tabName === 'monitor' && currentQuizCode && !window._monitorListenerActive) {
+            window._monitorListenerActive = true;
+            listenToLiveMonitor();
+        }
+    }
+
+    function showNotif(msg) {
+        const notif = document.getElementById('notif');
+        notif.innerText = msg;
+        notif.classList.add('show');
+        setTimeout(() => notif.classList.remove('show'), 3000);
+    }
+
+    window.logout = function() {
+        location.reload();
+    }
+
+    // ==========================================
+    // LOGIN & QUIZ CODE VALIDATION (FIXED)
+    // ==========================================
+// ==========================================
+    // LOGIN WITH TEACHER APPROVAL FOR RE-ENTRY
+    // ==========================================
+    window.doLogin = function() {
+        const role = document.getElementById('l-role').value;
+        const name = document.getElementById('l-name').value.trim();
+        const id = document.getElementById('l-id').value.trim();
+        const code = document.getElementById('l-code').value.trim().toLowerCase();
+
+        if(!name || !id) {
+            document.getElementById('login-err').innerText = "Tamam fields lazmi pur karein!";
+            return;
+        }
+        document.getElementById('login-err').innerText = "";
+        currentUser = { role, name, id };
+
+        if(role === 'teacher') {
+            document.getElementById('pg-login').classList.add('hidden');
+            document.getElementById('pg-teacher').classList.remove('hidden');
+            document.getElementById('t-welcome').innerText = "KhushAamdeed, " + name;
+            
+            currentQuizCode = id + "-" + Math.floor(100 + Math.random() * 900);
+            document.getElementById('gen-code').innerText = currentQuizCode;
+            loadTeacherQuestions();
+        } else {
+            if(!code) {
+                document.getElementById('login-err').innerText = "Quiz Code likhna zaroori hai!";
+                return;
+            }
+
+            // Database se code check karein
+            get(ref(db, `quizzes/${code}/settings`)).then((snapshot) => {
+                if(!snapshot.exists()) {
+                    document.getElementById('login-err').innerText = "Ghalt Quiz Code!";
+                    return;
+                }
+
+                const settings = snapshot.val();
+                if(settings.status === 'ended') {
+                    document.getElementById('login-err').innerText = "Yeh quiz khatam ho chuki hai!";
+                    return;
+                }
+
+                // Check karein ke kya is device par pehle se lock hai ya student ne submit kiya hai?
+                const deviceLock = localStorage.getItem("quiz_submitted_" + code) === "true";
+                
+                get(ref(db, `quizzes/${code}/students/${id}`)).then((studentSnapshot) => {
+                    let isSubmitted = false;
+                    if(studentSnapshot.exists() && studentSnapshot.val().status === 'submitted') {
+                        isSubmitted = true;
+                    }
+
+                    // Agar bacha DOBARA dakhil ho raha hai (Device lock ho ya DB mein submitted ho)
+                    if (deviceLock || isSubmitted) {
+                        document.getElementById('login-err').style.color = "#b45309"; // Orange color
+                        document.getElementById('login-err').innerText = "Aap pehle test de chuke hain. Teacher se ijazat (Approval) ka intezar karein...";
+
+                        // Firebase mein approval request bhejien
+                        update(ref(db, `quizzes/${code}/approvalRequests/${id}`), {
+                            name: name,
+                            status: "pending"
+                        });
+
+                        // Live listen karein ke teacher kab allow karta hai
+                        onValue(ref(db, `quizzes/${code}/approvalRequests/${id}`), (approvalSnap) => {
+                            if(approvalSnap.exists()) {
+                                const req = approvalSnap.val();
+                                if(req.status === "approved") {
+                                    document.getElementById('login-err').innerText = "Teacher ne ijazat de di! Dakhil ho rahe hain...";
+                                    // Local lock thori der ke liye hata dein taake enter ho sakay
+                                    localStorage.removeItem("quiz_submitted_" + code);
+                                    
+                                    currentQuizCode = code;
+                                    joinQuizAsStudent();
+                                } else if(req.status === "rejected") {
+                                    document.getElementById('login-err').style.color = "#dc2626";
+                                    document.getElementById('login-err').innerText = "Teacher ne aapki request reject kar di hai!";
+                                }
+                            }
+                        });
+                        return;
+                    }
+
+                    // Agar Pehli Baar Enter ho raha hai to normal entry
+                    currentQuizCode = code;
+                    joinQuizAsStudent();
+                });
+
+            }).catch((err) => {
+                document.getElementById('login-err').innerText = "Connection Error!";
+                console.error(err);
+            });
+        }
+    }
+
+    // ==========================================
+    // TEACHER LOGIC
+    // ==========================================
+    window.addQuestion = function() {
+        const txt = document.getElementById('q-txt').value.trim();
+        const a = document.getElementById('qa').value.trim();
+        const b = document.getElementById('qb').value.trim();
+        const c = document.getElementById('qc').value.trim();
+        const d = document.getElementById('qd').value.trim();
+        const ans = document.getElementById('q-ans').value;
+        const marks = parseInt(document.getElementById('q-marks').value) || 1;
+
+        if(!txt || !a || !b || !c || !d) {
+            showNotif("Sawal aur tamam options likhna lazmi hain!");
+            return;
+        }
+
+        const qData = { txt, a, b, c, d, ans, marks };
+
+        const qRef = push(ref(db, `quizzes/${currentQuizCode}/questions`));
+        set(qRef, qData).then(() => {
+            showNotif("Sawal kamyabi se add ho gaya!");
+            document.getElementById('q-txt').value = "";
+            document.getElementById('qa').value = "";
+            document.getElementById('qb').value = "";
+            document.getElementById('qc').value = "";
+            document.getElementById('qd').value = "";
+        }).catch(err => {
+            showNotif("Error: Sawal add nahi ho saka!");
+        });
+    }
+
+    function loadTeacherQuestions() {
+        onValue(ref(db, `quizzes/${currentQuizCode}/questions`), (snapshot) => {
+            const listDiv = document.getElementById('q-list');
+            listDiv.innerHTML = "";
+            
+            if(!snapshot.exists()) {
+                listDiv.innerHTML = `<div style="font-size:13px;color:#64748b;padding:8px 0">Koi question nahi. Upar se add karein.</div>`;
+                questionsList = [];
+                return;
+            }
+
+            questionsList = [];
+            const data = snapshot.val();
+            let index = 1;
+            
+            for(let key in data) {
+                const q = data[key];
+                q.id = key;
+                questionsList.push(q);
+
+                const qCard = document.createElement('div');
+                qCard.className = 'q-card';
+                qCard.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>Sawal ${index}: ${q.txt}</strong>
+                        <span class="badge b-blue">${q.marks} Marks</span>
+                    </div>
+                    <div class="q-opts">
+                        <div class="q-opt ${q.ans==='a'?'correct':''}">A: ${q.a}</div>
+                        <div class="q-opt ${q.ans==='b'?'correct':''}">B: ${q.b}</div>
+                        <div class="q-opt ${q.ans==='c'?'correct':''}">C: ${q.c}</div>
+                        <div class="q-opt ${q.ans==='d'?'correct':''}">D: ${q.d}</div>
+                    </div>
+                    <div style="margin-top:8px; text-align:right;">
+                        <button class="btn btn-xs btn-red" id="del-${key}">Delete</button>
+                    </div>
+                `;
+                listDiv.appendChild(qCard);
+                
+                document.getElementById(`del-${key}`).onclick = function() {
+                    remove(ref(db, `quizzes/${currentQuizCode}/questions/${key}`));
+                };
+                index++;
+            }
+        });
+    }
+
+    window.generateQuiz = function() {
+        const title = document.getElementById('qi-title').value.trim() || "Untitled Quiz";
+        const time = parseInt(document.getElementById('qi-time').value) || 30;
+        const pass = parseInt(document.getElementById('qi-pass').value) || 50;
+        const ac = document.getElementById('qi-ac').value;
+
+        if(questionsList.length === 0) {
+            showNotif("Pehle kam az kam aik sawal (Question) add karein!");
+            tTab('q');
+            return;
+        }
+
+        quizSettings = { title, time, pass, ac, status: "created" };
+        
+        update(ref(db, `quizzes/${currentQuizCode}/settings`), quizSettings).then(() => {
+            document.getElementById('link-card').classList.remove('hidden');
+            document.getElementById('quiz-status-bar').innerText = "Quiz ban chuki hai, ab code share kar ke 'Quiz Shuru Karein' dabaayein.";
+            showNotif("Quiz Settings save ho gayin!");
+            if (!window._monitorListenerActive) {
+                window._monitorListenerActive = true;
+                listenToLiveMonitor();
+            }
+        });
+    }
+
+    window.copyCode = function() {
+        navigator.clipboard.writeText(currentQuizCode);
+        showNotif("Quiz Code Clipboard pe copy ho gaya!");
+    }
+
+    window.startQuiz = function() {
+        update(ref(db, `quizzes/${currentQuizCode}/settings`), { status: "live" }).then(() => {
+            showNotif("Quiz Live ho chuki hai!");
+            document.getElementById('btn-start').classList.add('hidden');
+            document.getElementById('btn-force').classList.remove('hidden');
+            startTeacherTimer();
+        });
+    }
+
+    window.forceSubmitAll = function() {
+        if(confirm("Kya aap waqai tamam students ke quiz submit karna chahte hain?")) {
+            update(ref(db, `quizzes/${currentQuizCode}/settings`), { status: "ended" });
+        }
+    }
+function listenToLiveMonitor() {
+        // 1. DYNAMIC FIREBASE REALTIME MONITOR (STAFF SIDE)
+        // WebRTC teacher side shuru karo
+        startWebRTCTeacher();
+        const monBody = document.getElementById('mon-body');
+        const resBody = document.getElementById('res-body');
+
+        // Stats elements counter update karne ke liye
+        const sJoin = document.getElementById('ms-join');
+        const sLive = document.getElementById('ms-live');
+        const sDone = document.getElementById('ms-done');
+        const sCheat = document.getElementById('ms-cheat');
+
+        // Students ki Activity track karein
+        onValue(ref(db, `quizzes/${currentQuizCode}/students`), (snapshot) => {
+            if (!snapshot.exists()) {
+                monBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b">Koi student abhi join nahi kiya...</td></tr>`;
+                resBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#64748b">Koi submission nahi</td></tr>`;
+                sJoin.innerText = "0"; sLive.innerText = "0"; sDone.innerText = "0"; sCheat.innerText = "0";
+                return;
+            }
+
+            const students = snapshot.val();
+            let htmlMonitor = "";
+            let htmlResults = "";
+            
+            let cJoin = 0, cLive = 0, cDone = 0, cCheat = 0;
+
+            for (let id in students) {
+                const s = students[id];
+                cJoin++;
+
+                // Badges aur Counters handle karein status ke hisab se
+                let statusBadge = `<span class="badge b-gray">Joined</span>`;
+                if(s.status === 'started') { statusBadge = `<span class="badge b-green">Quiz Mein</span>`; cLive++; }
+                if(s.status === 'submitted') {
+                    if(s.reason === 'cheating') {
+                        statusBadge = `<span class="badge b-red">Cheating ??</span>`;
+                        cCheat++;
+                    } else {
+                        statusBadge = `<span class="badge b-blue">Submit</span>`;
+                        cDone++;
+                    }
+                }
+
+                // Calculate current progress bar percentage (Firebase se saved progress use karo)
+                let totalQs = questionsList.length || 1;
+                let progPct = s.progress !== undefined ? s.progress : 0;
+                let solved = Math.round((progPct / 100) * totalQs);
+
+                // Live Activity Table View Row Builder
+                htmlMonitor += `
+                    <tr>
+                        <td><strong>${s.name}</strong></td>
+                        <td>${id}</td>
+                        <td>${s.joinTime || '--:--'}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div style="font-size:10px;color:#64748b;margin-bottom:2px">${solved}/${totalQs} Solved</div>
+                            <div class="prog-bar"><div class="prog-fill" style="width:${progPct}%"></div></div>
+                        </td>
+                        <td>${s.score !== undefined ? s.score : '--'}</td>
+                    </tr>
+                `;
+
+                // Submissions & Results Table Tab Row Builder
+                if(s.status === 'submitted') {
+                    let resBadge = s.passed ? `<span class="badge b-green">Pass</span>` : `<span class="badge b-red">Fail</span>`;
+                    htmlResults += `
+                        <tr>
+                            <td><strong>${s.name}</strong></td>
+                            <td>${id}</td>
+                            <td><strong style="color:#1a56a0">${s.score}/${s.totalMarks}</strong></td>
+                            <td>${s.percentage}%</td>
+                            <td>${resBadge}</td>
+                            <td><span style="text-transform:capitalize">${s.reason || 'khud'}</span></td>
+                            <td>${s.submitTime || '--:--'}</td>
+                        </tr>
+                    `;
+                }
+            }
+
+            // UI counters aur values load karwain
+            sJoin.innerText = cJoin;
+            sLive.innerText = cLive;
+            sDone.innerText = cDone;
+            sCheat.innerText = cCheat;
+
+            if(htmlMonitor) monBody.innerHTML = htmlMonitor;
+            if(htmlResults) resBody.innerHTML = htmlResults;
+            else resBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#64748b">Koi submission nahi</td></tr>`;
+        });
+
+        // 2. RE-ENTRY / RE-JOIN APPROVAL MANAGEMENT SYSTEM (TEACHER CONTROL)
+        // Dashboard par dynamic div insert karna agar pehle se majood na ho
+        let approvalSection = document.getElementById('teacher-approval-card');
+        if (!approvalSection) {
+            const monitorTab = document.getElementById('tp-monitor');
+            approvalSection = document.createElement('div');
+            approvalSection.id = 'teacher-approval-card';
+            approvalSection.className = 'card';
+            approvalSection.style = "margin-top: 16px; border-color: #fcd34d; background: #fffdfa;";
+            approvalSection.innerHTML = `
+                <div class="card-title" style="color:#b45309; display:flex; align-items:center; gap:6px;">?? Re-Entry Approval Requests (Dobara Join Karne Wale Bache)</div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead>
+                            <tr><th>Naam</th><th>Roll No / ID</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="approval-body">
+                            <tr><td colspan="4" style="text-align:center;padding:12px;color:#64748b">Koi pending approval request nahi hai.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            // Isko top boxes/stats ke foran baad insert kar dete hain monitor panel mein
+            monitorTab.insertBefore(approvalSection, monitorTab.children[1]);
+        }
+
+        // Realtime Listener bacho ki requests read karne ke liye
+        onValue(ref(db, `quizzes/${currentQuizCode}/approvalRequests`), (snapshot) => {
+            const appBody = document.getElementById('approval-body');
+            if (!snapshot.exists()) {
+                appBody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:12px;color:#64748b">Koi pending approval request nahi hai.</td></tr>`;
+                return;
+            }
+
+            const requests = snapshot.val();
+            let htmlReq = "";
+            let hasPending = false;
+
+            for (let id in requests) {
+                const req = requests[id];
+                if (req.status === 'pending') {
+                    hasPending = true;
+                    htmlReq += `
+                        <tr>
+                            <td><strong>${req.name}</strong></td>
+                            <td>${id}</td>
+                            <td><span class="badge b-amber">Pending Approval</span></td>
+                            <td>
+                                <button class="btn btn-xs btn-green" onclick="handleApprovalAction('${id}', 'approved')">Allow (Ijazat Dein)</button>
+                                <button class="btn btn-xs btn-red" onclick="handleApprovalAction('${id}', 'rejected')" style="margin-left:4px;">Reject</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            if (hasPending) {
+                appBody.innerHTML = htmlReq;
+            } else {
+                appBody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:12px;color:#64748b">Koi pending approval request nahi hai.</td></tr>`;
+            }
+        });
+
+
+        // --- Student Screenshots Firebase se load karein (Teacher Side) ---
+        const snapGrid = document.getElementById('teacher-snap-grid');
+        if (snapGrid && !window._snapshotListenerActive) {
+            window._snapshotListenerActive = true;
+
+            onValue(ref(db, `quizzes/${currentQuizCode}/snapshots`), (snap) => {
+                if (!snap.exists()) {
+                    snapGrid.innerHTML = '<div style="color:#94a3b8;font-size:12px;padding:10px;grid-column:1/-1">?? Abhi tak koi student camera connect nahi kiya...</div>';
+                    return;
+                }
+
+                const snapshots = snap.val();
+                const currentIds = Object.keys(snapshots);
+                
+                currentIds.forEach(studentId => {
+                    const data = snapshots[studentId];
+                    let wrapper = document.getElementById(`snap-${studentId}`);
+                    
+                    if (!wrapper) {
+                        wrapper = document.createElement('div');
+                        wrapper.id = `snap-${studentId}`;
+                        wrapper.style.cssText = "background:#1e293b; border-radius:8px; overflow:hidden; text-align:center; border:1px solid #334155;";
+                        
+                        const img = document.createElement('img');
+                        img.id = `img-${studentId}`;
+                        img.style.cssText = "width:100%; height:110px; object-fit:cover; display:block; background:#000;";
+                        img.onerror = function(){ this.style.display='none'; };
+                        
+                        const nameLabel = document.createElement('div');
+                        nameLabel.id = `name-${studentId}`;
+                        nameLabel.style.cssText = "font-size:11px; color:#e2e8f0; padding:4px 6px; background:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;";
+                        
+                        const timeLabel = document.createElement('div');
+                        timeLabel.id = `time-${studentId}`;
+                        timeLabel.style.cssText = "font-size:10px; color:#64748b; padding:2px 6px; background:#0f172a;";
+                        
+                        wrapper.appendChild(img);
+                        wrapper.appendChild(nameLabel);
+                        wrapper.appendChild(timeLabel);
+                        
+                        // Remove old placeholder
+                        snapGrid.appendChild(wrapper);
+                    }
+                    
+                    // Photo update karein
+                    const imgEl = document.getElementById(`img-${studentId}`);
+                    const nameEl = document.getElementById(`name-${studentId}`);
+                    const timeEl = document.getElementById(`time-${studentId}`);
+                    
+                    if (imgEl && data.photo) {
+                        imgEl.src = data.photo;
+                        imgEl.style.display = 'block';
+                    }
+                    if (nameEl) nameEl.innerText = '?? ' + (data.name || studentId);
+                    if (timeEl) timeEl.innerText = data.time || '';
+                });
+            });
+        }
+    }
+
+    // ==================== WebRTC LIVE VIDEO STREAMING ====================
+    // STUN servers (public Google ones - free)
+    const RTC_CONFIG = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            // Free TURN servers - alag networks ke liye
+            {
+                urls: 'turn:openrelay.metered.ca:80',
+                username: 'openrelayproject',
+                credential: 'openrelayproject'
+            },
+            {
+                urls: 'turn:openrelay.metered.ca:443',
+                username: 'openrelayproject',
+                credential: 'openrelayproject'
+            },
+            {
+                urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+                username: 'openrelayproject',
+                credential: 'openrelayproject'
+            }
+        ]
+    };
+
+    // Monitor view toggle
+    window.switchMonitorView = function(view) {
+        const videoGrid = document.getElementById('teacher-video-grid');
+        const snapGrid = document.getElementById('teacher-snap-grid');
+        const btnVideo = document.getElementById('btn-view-video');
+        const btnSnap = document.getElementById('btn-view-snap');
+        if (view === 'video') {
+            videoGrid.style.display = 'grid';
+            snapGrid.style.display = 'none';
+            btnVideo.classList.add('btn-blue');
+            btnSnap.classList.remove('btn-blue');
+        } else {
+            videoGrid.style.display = 'none';
+            snapGrid.style.display = 'grid';
+            btnSnap.classList.add('btn-blue');
+            btnVideo.classList.remove('btn-blue');
+        }
+    };
+
+    // ---- STUDENT SIDE: WebRTC offer banana aur Firebase mein dalna ----
+    async function startWebRTCStudent(stream) {
+        // Stream store karo - quiz start hone par use karenge
+        window._pendingRTCStream = stream;
+        dbg('?? WebRTC: stream ready, quiz start hone ka wait...');
+
+        // Agar already quiz chal rahi hai toh seedha connect karo
+        if (currentQuizCode && currentUser && currentUser.id) {
+            await _doWebRTCConnect(stream);
+        }
+        // Warna startActualQuizForStudent() mein connect hoga
+    }
+
+    async function _doWebRTCConnect(stream) {
+        if (!currentQuizCode || !currentUser || !currentUser.id) {
+            dbg('?? WebRTC: currentUser ya quizCode nahi - skip'); return;
+        }
+        const studentId = currentUser.id;
+        if (window._studentPC) return; // Already connected
+
+        dbg('?? WebRTC: offer bana raha hai...');
+        const pc = new RTCPeerConnection(RTC_CONFIG);
+        window._studentPC = pc;
+
+        stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+        // ICE candidates queue - remote description set hone se pehle
+        const pendingCandidates = [];
+
+        pc.onicecandidate = (e) => {
+            if (e.candidate) {
+                push(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}/studentCandidates`), e.candidate.toJSON());
+            }
+        };
+
+        pc.onconnectionstatechange = () => {
+            dbg('?? WebRTC state: ' + pc.connectionState);
+        };
+
+        pc.onicegatheringstatechange = () => {
+            dbg('?? ICE gathering: ' + pc.iceGatheringState);
+        };
+
+        const offer = await pc.createOffer({ offerToReceiveVideo: false, offerToReceiveAudio: false });
+        await pc.setLocalDescription(offer);
+
+        await set(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}/offer`), {
+            type: offer.type, sdp: offer.sdp, name: currentUser.name
+        });
+        dbg('? WebRTC offer Firebase mein save ho gaya - teacher ke answer ka wait...');
+
+        // Teacher ke answer ka intezaar
+        onValue(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}/answer`), async (snap) => {
+            if (!snap.exists() || pc.signalingState === 'stable') return;
+            const answer = snap.val();
+            try {
+                await pc.setRemoteDescription(new RTCSessionDescription(answer));
+                dbg('? WebRTC answer mila!');
+                // Queued candidates add karo
+                for (const c of pendingCandidates) {
+                    await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+                }
+            } catch(e) { dbg('?? Answer error: ' + e.message); }
+        });
+
+        // Teacher ke ICE candidates
+        onValue(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}/teacherCandidates`), (snap) => {
+            if (!snap.exists()) return;
+            snap.forEach(child => {
+                const c = child.val();
+                if (!c) return;
+                if (pc.remoteDescription) {
+                    pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+                } else {
+                    pendingCandidates.push(c);
+                }
+            });
+        });
+    }
+
+    // ---- TEACHER SIDE: Har student ke liye WebRTC answer banana ----
+    function startWebRTCTeacher() {
+        if (window._teacherWebRTCActive) return;
+        window._teacherWebRTCActive = true;
+        window._teacherPCs = {};
+
+        const videoGrid = document.getElementById('teacher-video-grid');
+
+        // Har student ke liye alag async function (forEach + async bug fix)
+        async function connectToStudent(studentId, data) {
+            if (window._teacherPCs[studentId]) return;
+            if (!data || !data.offer) return;
+
+            console.log('[WebRTC Teacher] Connecting to student:', studentId);
+            const pc = new RTCPeerConnection(RTC_CONFIG);
+            window._teacherPCs[studentId] = pc;
+
+            const pendingCandidates = [];
+
+            pc.onicecandidate = (e) => {
+                if (e.candidate) {
+                    push(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}/teacherCandidates`), e.candidate.toJSON());
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                console.log('[WebRTC Teacher] ' + studentId + ' state:', pc.connectionState);
+                const vid = document.getElementById('livevid-' + studentId);
+                const card = document.getElementById('live-' + studentId);
+                if (pc.connectionState === 'connected' && card) {
+                    card.style.borderColor = '#16a34a';
+                }
+                if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+                    if (card) card.style.borderColor = '#dc2626';
+                    // Retry after 3 seconds
+                    setTimeout(() => {
+                        delete window._teacherPCs[studentId];
+                        get(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}`))
+                            .then(s => { if(s.exists()) connectToStudent(studentId, s.val()); });
+                    }, 3000);
+                }
+            };
+
+            pc.ontrack = (e) => {
+                console.log('[WebRTC Teacher] Track received from:', studentId, e.track.kind);
+                let card = document.getElementById('live-' + studentId);
+                if (!card) {
+                    card = document.createElement('div');
+                    card.id = 'live-' + studentId;
+                    card.style.cssText = 'background:#1e293b;border-radius:10px;overflow:hidden;border:2px solid #16a34a;position:relative;';
+
+                    const vid = document.createElement('video');
+                    vid.id = 'livevid-' + studentId;
+                    vid.autoplay = true;
+                    vid.muted = true;
+                    vid.playsInline = true;
+                    vid.setAttribute('autoplay','');
+                    vid.setAttribute('muted','');
+                    vid.setAttribute('playsinline','');
+                    vid.style.cssText = 'width:100%;height:150px;object-fit:cover;display:block;background:#000;';
+
+                    const badge = document.createElement('div');
+                    badge.style.cssText = 'position:absolute;top:6px;left:6px;background:rgba(220,38,38,0.9);color:#fff;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:700;letter-spacing:0.5px;';
+                    badge.innerText = '?? LIVE';
+
+                    const nameDiv = document.createElement('div');
+                    nameDiv.style.cssText = 'font-size:11px;color:#e2e8f0;padding:5px 8px;background:#0f172a;';
+                    nameDiv.innerText = (data.offer && data.offer.name) ? data.offer.name : studentId;
+
+                    card.appendChild(vid);
+                    card.appendChild(badge);
+                    card.appendChild(nameDiv);
+
+                    // Clear placeholder
+                    const ph = videoGrid.querySelector('div');
+                    if (ph && ph.textContent.includes('intezaar')) ph.remove();
+                    videoGrid.appendChild(card);
+                }
+
+                const vid = document.getElementById('livevid-' + studentId);
+                if (vid && e.streams && e.streams[0]) {
+                    vid.srcObject = e.streams[0];
+                    vid.play().catch(err => console.log('play err:', err));
+                }
+            };
+
+            try {
+                await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+                const answer = await pc.createAnswer();
+                await pc.setLocalDescription(answer);
+
+                await set(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}/answer`), {
+                    type: answer.type, sdp: answer.sdp
+                });
+                console.log('[WebRTC Teacher] Answer sent to:', studentId);
+
+                // Student candidates - queue se pehle wale bhi add karo
+                onValue(ref(db, `quizzes/${currentQuizCode}/webrtc/${studentId}/studentCandidates`), (cSnap) => {
+                    if (!cSnap.exists()) return;
+                    cSnap.forEach(child => {
+                        const c = child.val();
+                        if (!c) return;
+                        if (pc.signalingState !== 'closed') {
+                            pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+                        }
+                    });
+                });
+            } catch(err) {
+                console.error('[WebRTC Teacher] Error:', err);
+                delete window._teacherPCs[studentId];
+            }
+        }
+
+        // Firebase se har nayi offer par connectToStudent call karo
+        onValue(ref(db, `quizzes/${currentQuizCode}/webrtc`), (snap) => {
+            if (!snap.exists()) return;
+            snap.forEach(studentSnap => {
+                connectToStudent(studentSnap.key, studentSnap.val());
+            });
+        });
+    }
+
+    // Teacher ka Action handle karne ke liye global window function (Approve/Reject trigger)
+    window.handleApprovalAction = function(studentId, newStatus) {
+        // Pehle Request Status update karein
+        update(ref(db, `quizzes/${currentQuizCode}/approvalRequests/${studentId}`), { status: newStatus }).then(() => {
+            if (newStatus === 'approved') {
+                // AGAR APPROVE KIYA HAI: Toh student node ka purana database status delete/reset karein taake wo fresh test start kar sake
+                remove(ref(db, `quizzes/${currentQuizCode}/students/${studentId}`)).then(() => {
+                    showNotif("Student ko dobara entry ki ijazat de di gayi hai.");
+                });
+            } else {
+                showNotif("Request Reject kar di gayi.");
+            }
+        }).catch(err => console.error("Approval error: ", err));
+    }
+    function updateLiveBadges(j, l, s, c) {
+        document.getElementById('t-live-badge').innerText = l + " live";
+        document.getElementById('ms-join').innerText = j;
+        document.getElementById('ms-live').innerText = l;
+        document.getElementById('ms-done').innerText = s;
+        document.getElementById('ms-cheat').innerText = c;
+    }
+
+    function startTeacherTimer() {
+        let duration = (parseInt(document.getElementById('qi-time').value) || 30) * 60;
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = setInterval(() => {
+            duration--;
+            if(duration <= 0) {
+                clearInterval(quizTimerInterval);
+                document.getElementById('t-timer-display').innerText = "Waqt Khatam!";
+                update(ref(db, `quizzes/${currentQuizCode}/settings`), { status: "ended" });
+            } else {
+                let mins = Math.floor(duration / 60);
+                let secs = duration % 60;
+                document.getElementById('t-timer-display').innerText = `Remaining: ${mins}:${secs < 10 ? '0' + secs : secs}`;
+            }
+        }, 1000);
+    }
+
+    window.exportCSV = function() { alert("Feature working on live data export!"); }
+
+    // ==========================================
+    // STUDENT LOGIC & LIVE SYNC (FIXED)
+    // ==========================================
+ function joinQuizAsStudent() {
+        document.getElementById('pg-login').classList.add('hidden');
+        document.getElementById('pg-student').classList.remove('hidden');
+        document.getElementById('s-info-bar').innerText = `${currentUser.name} (${currentUser.id})`;
+
+        // Live settings observer
+        let quizAlreadyStarted = false;
+        onValue(ref(db, `quizzes/${currentQuizCode}/settings`), (snapshot) => {
+            if(!snapshot.exists()) return;
+            quizSettings = snapshot.val();
+            
+            document.getElementById('sp-myinfo').innerText = `Quiz: ${quizSettings.title} | Code: ${currentQuizCode}`;
+
+            if(quizSettings.status === 'live' && !quizAlreadyStarted) {
+                quizAlreadyStarted = true;
+                startActualQuizForStudent();
+            } else if(quizSettings.status === 'created') {
+                document.getElementById('sp-wait').classList.remove('hidden');
+                document.getElementById('sp-quiz').classList.add('hidden');
+            } else if(quizSettings.status === 'ended' && quizAlreadyStarted) {
+                // Sirf tab submit karo jab student quiz mein tha
+                window.submitQuiz('timeup');
+            }
+        });
+
+        // Questions load karein
+        onValue(ref(db, `quizzes/${currentQuizCode}/questions`), (snapshot) => {
+            if(snapshot.exists()) {
+                questionsList = Object.values(snapshot.val());
+            }
+        });
+
+        // Attendance register karein (STATUS 'started' kiya taake teacher dashboard par real-time card active ho)
+        update(ref(db, `quizzes/${currentQuizCode}/students/${currentUser.id}`), {
+            name: currentUser.name,
+            id: currentUser.id,
+            status: "started",
+            joinTime: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            progress: 0
+        });
+
+        // Camera permission pehle se maang lo (quiz shuru hone se pehle)
+        startStudentCamera();
+    } // Function ka aakhri bracket
+    function startActualQuizForStudent() {
+        document.getElementById('sp-wait').classList.add('hidden');
+        document.getElementById('sp-quiz').classList.remove('hidden');
+
+        renderStudentQuestion();
+        startStudentTimer(quizSettings.time * 60);
+
+        // Quiz visible hone ke baad snapshot shuru karo
+        setTimeout(beginSnapshots, 1000);
+
+        // WebRTC: ab currentUser aur currentQuizCode ready hain - connect karo
+        if (window._pendingRTCStream && !window._studentPC) {
+            dbg('?? Quiz shuru - WebRTC connect kar raha hai...');
+            _doWebRTCConnect(window._pendingRTCStream).catch(e => dbg('?? RTC err: ' + e.message));
+        }
+
+        if(quizSettings.ac === 'on') {
+            document.addEventListener('visibilitychange', handleCheatDetection);
+            window.addEventListener('blur', handleCheatDetection);
+        }
+    }
+
+    function renderStudentQuestion() {
+        if(questionsList.length === 0) {
+            document.getElementById('sp-qtxt').innerText = "Teacher ne abhi tak koi sawal add nahi kiya.";
+            return;
+        }
+        const q = questionsList[currentQuestionIndex];
+        
+        document.getElementById('sp-qnum').innerText = `Sawal ${currentQuestionIndex + 1} / ${questionsList.length}`;
+        document.getElementById('sp-qtxt').innerText = q.txt;
+
+        const optsDiv = document.getElementById('sp-opts');
+        optsDiv.innerHTML = `
+            <div class="opt-row ${studentAnswers[currentQuestionIndex]==='a'?'sel':''}" id="opt-a">
+                <input type="radio" name="opts" id="oa" ${studentAnswers[currentQuestionIndex]==='a'?'checked':''}/>
+                <label for="oa">A) ${q.a}</label>
+            </div>
+            <div class="opt-row ${studentAnswers[currentQuestionIndex]==='b'?'sel':''}" id="opt-b">
+                <input type="radio" name="opts" id="ob" ${studentAnswers[currentQuestionIndex]==='b'?'checked':''}/>
+                <label for="ob">B) ${q.b}</label>
+            </div>
+            <div class="opt-row ${studentAnswers[currentQuestionIndex]==='c'?'sel':''}" id="opt-c">
+                <input type="radio" name="opts" id="oc" ${studentAnswers[currentQuestionIndex]==='c'?'checked':''}/>
+                <label for="oc">C) ${q.c}</label>
+            </div>
+            <div class="opt-row ${studentAnswers[currentQuestionIndex]==='d'?'sel':''}" id="opt-d">
+                <input type="radio" name="opts" id="od" ${studentAnswers[currentQuestionIndex]==='d'?'checked':''}/>
+                <label for="od">D) ${q.d}</label>
+            </div>
+        `;
+
+        // Click Event Attachments
+        document.getElementById('opt-a').onclick = function() { selectOpt('a'); };
+        document.getElementById('opt-b').onclick = function() { selectOpt('b'); };
+        document.getElementById('opt-c').onclick = function() { selectOpt('c'); };
+        document.getElementById('opt-d').onclick = function() { selectOpt('d'); };
+
+        const progPct = Math.round((Object.keys(studentAnswers).length / questionsList.length) * 100) || 0;
+        document.getElementById('sp-prog').style.width = progPct + "%";
+        update(ref(db, `quizzes/${currentQuizCode}/students/${currentUser.id}`), { progress: progPct });
+
+        document.getElementById('sp-prev').style.display = currentQuestionIndex > 0 ? 'inline-flex' : 'none';
+        if(currentQuestionIndex === questionsList.length - 1) {
+            document.getElementById('sp-next').classList.add('hidden');
+            document.getElementById('sp-sub').classList.remove('hidden');
+        } else {
+            document.getElementById('sp-next').classList.remove('hidden');
+            document.getElementById('sp-sub').classList.add('hidden');
+        }
+    }
+
+    function selectOpt(optCode) {
+        studentAnswers[currentQuestionIndex] = optCode;
+        renderStudentQuestion();
+    }
+
+    window.nextQ = function() {
+        if(currentQuestionIndex < questionsList.length - 1) {
+            currentQuestionIndex++;
+            renderStudentQuestion();
+        }
+    }
+
+    window.prevQ = function() {
+        if(currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderStudentQuestion();
+        }
+    }
+
+    function startStudentTimer(secs) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = setInterval(() => {
+            secs--;
+            if(secs <= 0) {
+                clearInterval(quizTimerInterval);
+                window.submitQuiz('timeup');
+            } else {
+                let m = Math.floor(secs / 60);
+                let s = secs % 60;
+                let text = `${m}:${s < 10 ? '0' + s : s}`;
+                document.getElementById('s-timer').innerText = text;
+                document.getElementById('sp-timer2').innerText = text;
+            }
+        }, 1000);
+    }
+
+    window.submitQuiz = function(reason = 'khud') {
+        clearInterval(quizTimerInterval);
+        clearInterval(window.snapshotInterval);
+        if (window.studentCameraStream) {
+            window.studentCameraStream.getTracks().forEach(t => t.stop());
+            window.studentCameraStream = null;
+        }
+        document.removeEventListener('visibilitychange', handleCheatDetection);
+        window.removeEventListener('blur', handleCheatDetection);
+
+        let totalMarks = 0;
+        let obtainedScore = 0;
+        let rightCount = 0, wrongCount = 0, skippedCount = 0;
+
+        questionsList.forEach((q, idx) => {
+            totalMarks += q.marks;
+            const ansGiven = studentAnswers[idx];
+            if(!ansGiven) {
+                skippedCount++;
+            } else if(ansGiven === q.ans) {
+                rightCount++;
+                obtainedScore += q.marks;
+            } else {
+                wrongCount++;
+            }
+        });
+
+        const pct = Math.round((obtainedScore / totalMarks) * 100) || 0;
+        const passed = pct >= (quizSettings?.pass || 50);
+
+        // --- EXACT REPORT SYNC ---
+        const finalReport = {
+            name: currentUser.name,
+            id: currentUser.id,
+            status: "submitted",
+            score: Number(obtainedScore),
+            totalMarks: Number(totalMarks),
+            pct: Number(pct),
+            percentage: Number(pct),
+            passed: Boolean(passed), // Is ko strictly true ya false boolean banayein
+            reason: reason,
+            submitTime: new Date().toLocaleTimeString()
+        };
+
+        // DEVICE LOCK TRIGGER: Submit hote hi browser mein is quiz code ka lock lag jayega
+        localStorage.setItem("quiz_submitted_" + currentQuizCode, "true");
+
+        update(ref(db, `quizzes/${currentQuizCode}/students/${currentUser.id}`), finalReport).then(() => {
+            document.getElementById('sp-quiz').classList.add('hidden');
+            document.getElementById('sp-result').classList.remove('hidden');
+
+            document.getElementById('sr-score').innerText = `${obtainedScore} / ${totalMarks}`;
+            document.getElementById('sr-pct').innerText = pct + "%";
+            document.getElementById('sr-c').innerText = rightCount;
+            document.getElementById('sr-w').innerText = wrongCount;
+            document.getElementById('sr-s').innerText = skippedCount;
+            document.getElementById('sr-pass').innerText = passed ? "Mubarak Ho! Aap Pass Hain ?" : "Afsoas! Aap Fail Ho Gaye ?";
+            document.getElementById('sr-pass').style.color = passed ? "#15803d" : "#dc2626";
+            document.getElementById('sr-reason').innerText = `Submit Reason: ${reason}`;
+            
+            if(reason === 'cheating') {
+                document.getElementById('cheat-modal').classList.add('show');
+            }
+        });
+    }
+
+
+    // ============================================
+    // CAMERA & SNAPSHOT FUNCTIONS
+    // ============================================
+    function dbg(msg) {
+        const box = document.getElementById('dbg-1');
+        if (box) box.innerHTML += '<br>' + msg;
+        console.log(msg);
+    }
+
+    function makeVideo(containerId, videoId) {
+        const c = document.getElementById(containerId);
+        if (c && !document.getElementById(videoId)) {
+            const v = document.createElement('video');
+            v.id = videoId;
+            // Mobile ke liye yeh sab attributes HTML level pe bhi set karo
+            v.autoplay = true;
+            v.muted = true;
+            v.playsInline = true;
+            v.setAttribute('autoplay', '');
+            v.setAttribute('muted', '');
+            v.setAttribute('playsinline', '');  // iOS Safari ke liye
+            v.setAttribute('webkit-playsinline', '');  // Purane iOS ke liye
+            v.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:8px;';
+            c.appendChild(v);
+        }
+        return document.getElementById(videoId);
+    }
+
+    function startStudentCamera() {
+        dbg('1?? startStudentCamera() call hua');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            dbg('? MASLA: Yeh browser camera support nahi karta!'); return;
+        }
+        dbg('2?? getUserMedia available hai');
+        makeVideo('student-video-container', '__preview_video__');
+        makeVideo('student-video-container-quiz', '__preview_video_quiz__');
+        dbg('3?? Camera permission maang raha hai...');
+
+        function onStreamReady(stream) {
+            dbg('? Camera permission MIL GAYI!');
+            window.studentCameraStream = stream;
+
+            function applyStream(videoEl, label) {
+                if (!videoEl) { dbg('?? ' + label + ' element nahi mila'); return; }
+                // Mobile ke liye yeh sab zaroor
+                videoEl.setAttribute('autoplay', '');
+                videoEl.setAttribute('muted', '');
+                videoEl.setAttribute('playsinline', '');
+                videoEl.muted = true;
+                videoEl.srcObject = stream;
+                const tryPlay = () => {
+                    videoEl.play()
+                        .then(() => dbg('?? ' + label + ' chal padi!'))
+                        .catch(e => { dbg('?? ' + label + ' play fail: ' + e.message); });
+                };
+                if (videoEl.readyState >= 1) { tryPlay(); }
+                else { videoEl.onloadedmetadata = tryPlay; }
+                dbg('4?? ' + label + ' mein stream laga diya');
+            }
+
+            applyStream(document.getElementById('__preview_video__'), 'Waiting screen');
+            applyStream(document.getElementById('__preview_video_quiz__'), 'Quiz screen');
+            dbg('4??b Snapshots abhi shuru kar raha hai...');
+            setTimeout(beginSnapshots, 2000);
+            // WebRTC live streaming bhi shuru karo
+            startWebRTCStudent(stream).catch(e => dbg('?? WebRTC start error: ' + e.message));
+        }
+
+        // 3 tries: ideal ? simple ? bare minimum (mobile compatibility)
+        navigator.mediaDevices.getUserMedia({ video: { facingMode:'user', width:{ideal:320}, height:{ideal:240} }, audio: false })
+        .then(onStreamReady)
+        .catch(() => {
+            dbg('?? Try 1 fail — retry with simple constraints');
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+            .then(onStreamReady)
+            .catch(() => {
+                dbg('?? Try 2 fail — last resort');
+                navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                .then(onStreamReady)
+                .catch(e => dbg('? Camera ERROR: ' + e.name + ' — ' + e.message));
+            });
+        });
+    }
+
+    function beginSnapshots() {
+        dbg('5?? beginSnapshots() call hua');
+
+        if (!window.studentCameraStream) {
+            dbg('? Stream nahi hai, 2 sec mein retry...');
+            setTimeout(beginSnapshots, 2000);
+            return;
+        }
+        if (window.snapshotInterval) {
+            dbg('?? Snapshots pehle se chal rahe hain');
+            return;
+        }
+
+        dbg('6?? Canvas bana raha hai...');
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 240;
+        const ctx = canvas.getContext('2d');
+        const pv = document.getElementById('__preview_video__') || document.getElementById('__preview_video_quiz__');
+
+        if (!pv) {
+            dbg('? MASLA: preview video element nahi mila!');
+            return;
+        }
+        dbg('7?? Video element mila - readyState: ' + pv.readyState);
+
+        function sendSnapshot() {
+            if (!window.studentCameraStream || !pv) return;
+            try {
+                ctx.drawImage(pv, 0, 0, 320, 240);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                dbg('?? Snapshot size: ' + dataUrl.length + ' bytes');
+                if (dataUrl.length < 3000) {
+                    dbg('?? Snapshot blank tha, skip');
+                    return;
+                }
+                update(ref(db, `quizzes/${currentQuizCode}/snapshots/${currentUser.id}`), {
+                    photo: dataUrl,
+                    name: currentUser.name,
+                    time: new Date().toLocaleTimeString()
+                }).then(() => {
+                    dbg('? Firebase mein save ho gaya!');
+                }).catch(e => dbg('? Firebase error: ' + e.message));
+            } catch(e) {
+                dbg('? drawImage error: ' + e.message);
+            }
+        }
+
+        sendSnapshot();
+        window.snapshotInterval = setInterval(sendSnapshot, 15000);
+        dbg('8?? Interval set - har 15 sec pe snapshot jayega');
+    }
+
+    function handleCheatDetection() {
+        if(document.hidden || !document.hasFocus()) {
+            window.submitQuiz('cheating');
+        }
+    }
+</script>
+</body>
+</html>
